@@ -1,6 +1,6 @@
 # Báo cáo tiến độ phần MARL — khung RL cho FedMARL-ATSC
 
-> **Ngày**: 2026-11-15 · **Nhánh**: `marl/rl-frame` · **Phạm vi**: phần MARL (nhóm 3 người: CityFlow / FL / MARL)
+> **Ngày**: 2026-12-10 (cập nhật kết quả 5 seed + baseline Centralized) · **Nhánh**: `marl/rl-frame` · **Phạm vi**: phần MARL (nhóm 3 người: CityFlow / FL / MARL)
 > **Trạng thái**: khung RL chạy được và có test trên môi trường giả lập; bản port CityFlow **chưa chạy thật** (Docker).
 
 ---
@@ -40,10 +40,12 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 - `agents/baselines/` — `fixed_time.py` và `actuated.py` (greedy longest-queue).
 
 ### 3.3 Bộ thí nghiệm
-- `train_fedmarl.py` — so sánh `fixed_time`, `greedy_queue`, `independent`, `fedavg`, `fedprox` trên lưu lượng
-  giống nhau (`--hetero 0`) hoặc khác nhau (`--hetero 1`). Vòng 0 phát **một** backbone w⁰ chung; ghi KPI, độ lệch backbone,
+- `train_fedmarl.py` — so sánh `fixed_time`, `greedy_queue`, `independent`, `fedavg`, `fedprox`, `centralized` trên lưu lượng
+  giống nhau (`--hetero 0`) hoặc khác nhau (`--hetero 1`). `centralized` là baseline Centralized MARL: **một** agent (một mạng,
+  một replay buffer) điều khiển mọi giao lộ. `--algo dqn|qlearning` đổi thuật toán mà không sửa vòng lặp. Vòng 0 phát **một** backbone w⁰ chung; ghi KPI, độ lệch backbone,
   đếm vi phạm theo lý do; chạy lại với cùng seed cho kết quả giống hệt.
-- `aggregate_results.py` — gộp nhiều seed thành bảng mean ± std (`results/multiseed_summary.csv`).
+- `aggregate_results.py` — gộp nhiều seed thành bảng mean ± std và **so sánh cặp với `independent` trên cùng seed**
+  (`results/multiseed_summary.csv`).
 
 ### 3.4 Port demo CityFlow (`main_fedmarl.py`)
 - `build_agent()` chọn lớp con theo `--trainer` (`local` → `QLearningAgent`, `dqn` → `DQNAgent`, `llm` → `BehaviorCloningAgent`).
@@ -53,8 +55,10 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 - Thêm `--no-fl`, `--fedprox-mu`; ghi `render/kpi.csv` và `kpi_summary` trong `fl_log.json`; engine luôn được giải phóng trong `finally`.
 
 ### 3.5 Kiểm thử và tài liệu
-- 27 test (`tests/`): kiến trúc Decoupled (không rò rỉ `local_policy_head`), FedAvg, các luật an toàn, DQN + biên giới FL
-  (n_k, target resync, FedProx kéo về neo, seed), bố cục state, và **bản port CityFlow chạy trên engine giả** (4 cấu hình end-to-end).
+- 44 test (`tests/`): kiến trúc Decoupled (không rò rỉ `local_policy_head`), FedAvg, các luật an toàn, DQN + biên giới FL
+  (n_k, target resync, FedProx kéo về neo, seed), bố cục state, **tái lập toàn bộ quá trình huấn luyện** (4 mode học, cùng seed ⇒ cùng
+  kết quả; seed khác ⇒ kết quả khác), baseline Centralized dùng chung một agent, tuỳ chọn `--algo`, và **bản port CityFlow chạy trên
+  engine giả** (4 cấu hình end-to-end).
 - `docs/RL_INTEGRATION_GUIDE.md` (§2 viết thuật toán mới, §3 thay mạng, biên giới FL, seed, bố cục state, khác biệt với PPO).
 - Cập nhật `CLAUDE.md`, `README.md`; `.gitignore` thêm `!/env/` (luật `ENV/` đang ignore nhầm thư mục `env/` trên Windows).
 
@@ -66,31 +70,58 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 | 100 episode, cập nhật mỗi bước, target sync 50, ε decay 0.4 | ~140 → 125–137 |
 | FedProx μ 0.01 → **0.001** | 334 → ~118 (μ=0.01 quá mạnh) |
 
-## 5. Kết quả cuối (hàng đợi TB ± std, 3 seed 0–2, thấp hơn là tốt hơn)
+## 5. Kết quả cuối (hàng đợi TB, 5 seed 0–4, thấp hơn là tốt hơn)
+
+Trung bình ± độ lệch chuẩn giữa các seed:
 
 | Chế độ | Lưu lượng khác nhau | Lưu lượng giống nhau |
 |---|---|---|
-| fixed_time | 196 | 350 |
-| greedy_queue | **114** | 221 |
-| independent DQN | 120 ± 3 | 239 ± 9 |
-| FedAvg | 133 ± 13 | 219 ± 13 |
-| FedProx (μ=0.001) | **118 ± 4** | **215 ± 5** |
+| fixed_time | 196.1 | 350.4 |
+| greedy_queue | **114.0** | 221.3 |
+| independent DQN | 125.7 ± 11.4 | 236.7 ± 7.6 |
+| FedAvg | 129.5 ± 12.4 | 215.7 ± 10.4 |
+| FedProx (μ=0.001) | 122.0 ± 6.1 | 217.8 ± 6.4 |
+| Centralized (một agent cho mọi giao lộ) | 115.7 ± 2.5 | **210.1 ± 11.9** |
 
-- DQN giờ **ngang baseline greedy** (trước tinh chỉnh: 190 so với 118).
-- **Lưu lượng giống nhau:** FL có lợi — FedAvg/FedProx tốt hơn independent khoảng 8–10%.
-- **Lưu lượng khác nhau:** FedAvg kém independent (133 vs 120), đúng chiều của *negative transfer*; FedProx loại bỏ phần lớn thiệt hại (118).
-- **Lưu ý:** chỉ 3 seed; chênh lệch FedAvg ở lưu lượng khác nhau xấp xỉ độ lệch chuẩn của nó. Kết quả nhất quán nhưng
-  chưa kết luận chắc chắn. Baseline không có std vì không huấn luyện và dùng seed đánh giá cố định.
-- Dữ liệu: `results/a_*`, `results/s1_*`, `results/s2_*`, `results/multiseed_summary.csv`.
+So sánh **cặp** với `independent` trên cùng seed (hiệu = mode − independent; âm = tốt hơn):
+
+| Chế độ | Khác nhau: hiệu TB ± std (số seed tốt hơn) | Giống nhau: hiệu TB ± std (số seed tốt hơn) |
+|---|---|---|
+| FedAvg | +3.8 ± 16.8 (2/5) | −21.0 ± 7.1 (5/5) |
+| FedProx | −3.7 ± 8.3 (4/5) | −18.9 ± 13.7 (5/5) |
+| Centralized | −10.0 ± 9.9 (5/5) | −26.6 ± 16.3 (5/5) |
+
+**Điều dữ liệu ủng hộ:**
+- DQN độc lập **ngang baseline greedy** (trước tinh chỉnh: 190 so với 118).
+- **Lưu lượng giống nhau:** chia sẻ có lợi rõ ràng — cả ba cách chia sẻ đều tốt hơn independent ở 5/5 seed (khoảng 8–11%).
+- **Centralized là phương pháp học tốt nhất ở cả hai thiết lập**, và ở lưu lượng khác nhau gần bằng greedy (115.7 so với 114.0).
+
+**Điều dữ liệu KHÔNG ủng hộ (đã sửa so với bản 3 seed trước):**
+- **Negative transfer chưa được chứng minh.** Với 3 seed đầu, FedAvg kém independent ở lưu lượng khác nhau (133 so với 120); với 5 seed
+  hiệu chỉ còn +3.8 ± 16.8 và FedAvg tốt hơn ở 2/5 seed — nằm trong nhiễu. Kết luận đúng là **chưa xác định**.
+- Việc Centralized thắng cho thấy: trong môi trường giả lập này, **chia sẻ nhiều hơn không gây hại**. Lý do hợp lý: các giao lộ chỉ khác
+  nhau về *lưu lượng*, còn cấu trúc (số pha, số làn, kích thước state) giống hệt, nên một chính sách chung vẫn phù hợp.
+  Lợi thế của FL ở đây không phải độ chính xác mà là **quyền riêng tư** (Centralized gom toàn bộ kinh nghiệm về một chỗ) và khả năng mở rộng.
+- FedProx là phương pháp chia sẻ-một-phần tốt nhất ở lưu lượng khác nhau, nhưng chênh lệch với independent nhỏ (−3.7 ± 8.3).
+
+Baseline không có std vì không huấn luyện và dùng seed đánh giá cố định. Dữ liệu: `results/{a,s1,s2,s3,s4}_{het,hom}_{base,fl,cen}_*.csv`
+và `results/multiseed_summary.csv`; tái tạo bảng bằng `python aggregate_results.py`.
 
 ## 6. Chưa xong / hạn chế
 
 - **Bản port CityFlow chưa từng chạy thật** (Docker daemon không chạy; ổ C: của máy phát triển đầy 0 GB nên build image lỗi).
   Lần chạy thật đầu tiên: `docker compose exec cityflow python main_fedmarl.py --trainer dqn --steps 200 --fl-interval 100`.
-- Demo CityFlow chưa có chế độ `--eval` (tham lam, không học).
+  Mọi kết quả ở mục 5 đo trên **môi trường giả lập**, không phải CityFlow.
+- **Tính không đồng nhất trong môi trường giả lập chỉ ở lưu lượng.** Mọi giao lộ cùng 4 pha, 28 làn, cùng kích thước state. Vì vậy chưa
+  kiểm tra được loại không đồng nhất mà negative transfer được kỳ vọng xuất hiện nhiều nhất (khác số làn, khác số pha); và baseline
+  Centralized chỉ chạy được khi mọi giao lộ cùng kích thước state.
+- **Các agent chưa phối hợp trực tiếp với nhau.** Mỗi agent chỉ thấy giao lộ của mình (chưa có neighbor embedding, MDP_SPEC §2.2); trong
+  môi trường giả lập các giao lộ còn độc lập hoàn toàn. Liên hệ duy nhất giữa chúng là qua FL.
+- Demo CityFlow chưa có chế độ `--eval` (tham lam, không học): cần lưu/nạp trọng số hoặc reset engine, chưa kiểm chứng được nếu chưa chạy CityFlow thật.
 - ~12% đề xuất vẫn bị chặn (sau đổi pha chỉ còn ~6 s xanh so với xanh tối thiểu 10 s).
-- `main_demo_fedmarl.py` là bản sao y hệt của file demo cũ — cần xác nhận với người phụ trách trước khi xoá.
-- Chưa làm: neighbor embedding (MDP_SPEC §2.2), PPO, baseline Centralized-MARL, action masking.
+- `actuated.py` thực chất là greedy longest-queue, **không** phải bộ điều khiển actuated theo cảm biến vòng lặp như PROJECT_GUIDELINES §2.2 mô tả.
+- `main_demo_fedmarl.py` là bản sao của file demo cũ (không còn khớp API agents) — cần xác nhận với người phụ trách trước khi xoá.
+- Chưa làm: neighbor embedding, PPO, action masking, các topology Arterial/Corridor và các kịch bản nhu cầu.
 - `metadata()` của agent chưa có thống kê lưu lượng để phân cụm.
 
 ## 7. Việc cần các thành viên còn lại
@@ -124,7 +155,7 @@ pip install numpy pandas
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install pytest
 
-python -m pytest tests -q                                      # kỳ vọng: 27 passed
+python -m pytest tests -q                                      # kỳ vọng: 44 passed
 python train_fedmarl.py --hetero 1 --episodes 100 --tag het    # independent / FedAvg / FedProx + 2 baseline (vài phút)
 python train_fedmarl.py --hetero 0 --episodes 100 --tag hom    # đối chứng: giao lộ giống nhau
 python aggregate_results.py                                    # gộp nhiều seed -> results/multiseed_summary.csv

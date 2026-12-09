@@ -135,7 +135,7 @@ Mọi lời gọi ra ngoài tiến trình Python thuần đều phải được 
 
 ```
 main_fedmarl.py         Điểm vào demo CityFlow: sinh kịch bản → vòng mô phỏng → vòng FL → log + KPI (main_demo_fedmarl.py là bản sao y hệt)
-train_fedmarl.py         Thí nghiệm so sánh trên MockTrafficEnv (independent / fedavg / fedprox / baselines) → results/*.csv
+train_fedmarl.py         Thí nghiệm so sánh trên MockTrafficEnv (independent / fedavg / fedprox / centralized / baselines; `--algo dqn|qlearning`) → results/*.csv; aggregate_results.py gộp nhiều seed
 env/                     MockTrafficEnv, PhaseSafetyController (C-01…C-05), obs_layout.py (hợp đồng bố cục state) — không import torch
 tests/                   pytest: kiến trúc Decoupled, an toàn, DQN+FL, bản port CityFlow (engine giả)
 agents/
@@ -188,7 +188,9 @@ python main_fedmarl.py --trainer dqn --no-fl            # đối chứng không 
 python main_fedmarl.py --trainer llm --llm-provider openai
 python -m agents.networks                               # smoke test TrafficAgentNet, không cần CityFlow
 python -m pytest tests -q                               # test không cần CityFlow (engine giả)
-python train_fedmarl.py --hetero 1 --episodes 40 --tag het   # so sánh independent / fedavg / fedprox trên MockTrafficEnv
+python train_fedmarl.py --hetero 1 --episodes 100 --tag het  # so sánh independent / fedavg / fedprox / centralized trên MockTrafficEnv
+python train_fedmarl.py --modes independent centralized --algo qlearning --episodes 20   # đổi thuật toán RL, không sửa harness
+python aggregate_results.py                             # gộp nhiều seed: mean ± std và so sánh cặp với independent
 ```
 
 Tham số khác: `--rows`, `--cols`, `--decision-interval`, `--seed`, `--no-fl`, `--fedprox-mu`. `min_green`, `yellow_time`, `epsilon`, `lr` chỉ đổi được trong `DemoConfig`.
@@ -214,7 +216,7 @@ Sau mỗi thay đổi: chạy `python -m pytest tests -q` (đã gồm kiểm tra
 |---|---|
 | §2.1 — `TrafficEnv` riêng | Chưa có bản bọc CityFlow; `SignalController` nằm trong `main_fedmarl.py` và chỉ thực thi xanh tối thiểu + vàng (không có all-red, thứ tự pha). `env/safety.py` đã có đủ C-01…C-05 cho `MockTrafficEnv` nhưng chưa được `SignalController` dùng |
 | §4 — `NodeAgent` trung lập thuật toán | Đã đạt: thuật toán nằm ở lớp con (`q_learning.py`, `dqn.py`, `behavior_cloning.py`). `TrafficAgentNet` chỉ có một `Linear` làm policy head (không dueling/distributional) và `build_network()` mặc định không bật `with_value` — thuật toán cần khác phải override (xem `docs/RL_INTEGRATION_GUIDE.md` §3) |
-| Chưa có / chưa làm | Baseline Centralized MARL (`agents/shared_policy.py`), neighbor embedding (MDP_SPEC §2.2), action masking, `metadata()` chưa có thống kê lưu lượng cho clustering, `ReplayBuffer` không có n-step/prioritized |
+| Chưa có / chưa làm | Centralized MARL mới chỉ là mode `centralized` của `train_fedmarl.py` (mock env, cần mọi giao lộ cùng `obs_dim`/`num_phases`), chưa có trên CityFlow; neighbor embedding (MDP_SPEC §2.2), action masking, `metadata()` chưa có thống kê lưu lượng cho clustering, `ReplayBuffer` không có n-step/prioritized |
 | §5.1 — bọc `try-except` và validate CityFlow | `main_fedmarl.py` đã bọc việc tạo Engine và giải phóng trong `finally`, nhưng `next_step()`, `set_tl_phase()`, `get_*` và đọc/ghi JSON vẫn chưa có `try-except`/validate ID giao lộ và chỉ số pha |
 | §5.1 — dùng `logging` | Demo và nhánh lỗi LLM trong `NodeAgent` dùng `print` |
 | §5.2 — hyperparameter không rải trong hàm | `cluster_clients()` chuẩn hoá bằng số cứng (8, 168, 2); `max_norm=10.0` lặp lại trong `dqn.py` |

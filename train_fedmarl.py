@@ -8,7 +8,11 @@ Thí nghiệm so sánh trên MockTrafficEnv (không cần CityFlow / Docker):
     independent  : DQN độc lập, không chia sẻ gì
     fedavg       : DQN + FedAvg trên backbone (head giữ riêng)
     fedprox      : như fedavg, thêm số hạng proximal μ/2‖w−w_global‖² ở client
+    centralized  : MỘT agent duy nhất (một mạng, một replay buffer) điều khiển mọi
+                   giao lộ — baseline "Centralized MARL" của PROJECT_GUIDELINES §2.2;
+                   chỉ dùng được khi mọi giao lộ cùng obs_dim / num_phases
 
+``--algo`` chọn thuật toán RL của các mode học (``dqn`` hoặc ``qlearning``).
 ``--hetero 0`` cho mọi giao lộ cùng một hồ sơ lưu lượng; ``--hetero 1`` dùng
 các hồ sơ khác nhau (nơi negative transfer có thể xuất hiện).
 
@@ -34,14 +38,19 @@ import torch
 from agents.baselines.actuated import GreedyQueuePolicy
 from agents.baselines.fixed_time import FixedTimePolicy
 from agents.dqn import DQNAgent
-from env.mock_env import DEFAULT_PROFILES, DELTA_T_S, MockTrafficEnv
+from agents.node_agent import NodeAgent
+from agents.q_learning import QLearningAgent
+from env.mock_env import DEFAULT_PROFILES, MockTrafficEnv
 from federated.server import FederatedServer
 
 ROOT = Path(__file__).resolve().parent
 RESULTS_DIR = ROOT / "results"
-ALL_MODES = ("fixed_time", "greedy_queue", "independent", "fedavg", "fedprox")
+ALL_MODES = ("fixed_time", "greedy_queue", "independent", "fedavg", "fedprox", "centralized")
 FL_MODES = ("fedavg", "fedprox")
-LEARNED_MODES = ("independent",) + FL_MODES
+SHARED_MODES = ("centralized",)          # một agent dùng chung cho mọi giao lộ
+LEARNED_MODES = ("independent",) + FL_MODES + SHARED_MODES
+ALGO_NAMES = ("dqn", "qlearning")
+SHARED_AGENT_ID = "shared"
 OVERRIDE_REASONS = ("min_green", "invalid", "cycle_order", "in_transition")
 EVAL_SEED_BASE = 1_000_000
 CONVERGENCE_WINDOW = 3          # số episode làm trơn khi tính episodes_to_target
@@ -53,6 +62,8 @@ Policy = Callable[[str, np.ndarray], int]
 class TrainConfig:
     """Hyperparameter của một lần chạy."""
 
+    algo: str = "dqn"               # thuật toán RL của các mode học (ALGO_NAMES)
+    q_epsilon: float = 0.1          # ε hằng số của algo=qlearning
     episodes: int = 100
     fl_every: int = 2               # chạy 1 vòng FL sau mỗi N episode
     eval_episodes: int = 3
@@ -85,13 +96,29 @@ def make_env(cfg: TrainConfig) -> MockTrafficEnv:
     )
 
 
-def build_learners(env: MockTrafficEnv, cfg: TrainConfig) -> dict[str, DQNAgent]:
-    """Tạo một DQNAgent (NodeAgent con) cho từng giao lộ."""
-    steps_total = cfg.episodes * (cfg.episode_s // cfg.decision_s)
-    agents: dict[str, DQNAgent] = {}
-    for i, iid in enumerate(env.ids):
-        torch.manual_seed(cfg.seed + i)             # khởi tạo trọng số
-        agents[iid] = DQNAgent(
+def make_agent(
+    iid: str, env: MockTrafficEnv, cfg: TrainConfig, index: int, decay_scale: int = 1
+) -> NodeAgent:
+    """Dựng MỘT agent theo ``cfg.algo`` — nơi duy nhất của harness biết tên thuật toán.
+
+    Args:
+        iid: ID agent.
+        env: Môi trường (nguồn của obs_dim, num_phases).
+        cfg: Cấu hình.
+        index: Thứ tự agent, dùng để tách seed.
+        decay_scale: Hệ số nhân số lần chọn action mỗi bước env (agent dùng chung
+            chọn action cho nhiều giao lộ nên ε phải giảm chậm tương ứng).
+
+    Returns:
+        Một lớp con của ``NodeAgent``.
+
+    Raises:
+        ValueError: Nếu ``cfg.algo`` không thuộc ``ALGO_NAMES``.
+    """
+    seed = cfg.seed * 1000 + index                  # ε-greedy + replay
+    if cfg.algo == "dqn":
+        steps_total = cfg.episodes * (cfg.episode_s // cfg.decision_s) * decay_scale
+        return DQNAgent(
             iid, env.obs_dim, env.num_phases,
             lr=cfg.lr,
             batch_size=cfg.batch_size,
@@ -101,12 +128,43 @@ def build_learners(env: MockTrafficEnv, cfg: TrainConfig) -> dict[str, DQNAgent]
             eps_start=cfg.eps_start,
             eps_end=cfg.eps_end,
             eps_decay_steps=int(steps_total * cfg.eps_decay_frac),
-            seed=cfg.seed * 1000 + i,               # ε-greedy + replay
+            seed=seed,
         )
+    if cfg.algo == "qlearning":
+        return QLearningAgent(
+            iid, env.obs_dim, env.num_phases,
+            epsilon=cfg.q_epsilon, gamma=cfg.gamma,
+            reward_scale=cfg.reward_scale, lr=cfg.lr, seed=seed,
+        )
+    raise ValueError(f"algo không hợp lệ: {cfg.algo!r} (chọn một trong {ALGO_NAMES})")
+
+
+def build_learners(
+    env: MockTrafficEnv, cfg: TrainConfig, shared: bool = False
+) -> dict[str, NodeAgent]:
+    """Tạo agent cho từng giao lộ.
+
+    Args:
+        env: Môi trường.
+        cfg: Cấu hình.
+        shared: True → MỘT agent duy nhất cho mọi giao lộ (baseline Centralized MARL):
+            mọi ID trỏ tới cùng một đối tượng, nên có một mạng và một bộ nhớ.
+
+    Returns:
+        ``{intersection_id: agent}``.
+    """
+    if shared:
+        torch.manual_seed(cfg.seed)
+        agent = make_agent(SHARED_AGENT_ID, env, cfg, 0, decay_scale=len(env.ids))
+        return {iid: agent for iid in env.ids}
+    agents: dict[str, NodeAgent] = {}
+    for i, iid in enumerate(env.ids):
+        torch.manual_seed(cfg.seed + i)             # khởi tạo trọng số
+        agents[iid] = make_agent(iid, env, cfg, i)
     return agents
 
 
-def backbone_divergence(agents: list[DQNAgent]) -> float:
+def backbone_divergence(agents: list[NodeAgent]) -> float:
     """Độ lệch backbone giữa các agent: max |Δw| trên mọi trọng số."""
     packets = [a.extract_weights() for a in agents]
     worst = 0.0
@@ -120,7 +178,7 @@ def run_episode(
     env: MockTrafficEnv,
     act: Policy,
     seed: int,
-    agents: Optional[dict[str, DQNAgent]] = None,
+    agents: Optional[dict[str, NodeAgent]] = None,
     cfg: Optional[TrainConfig] = None,
 ) -> dict[str, float]:
     """Chạy một episode; nếu ``agents`` được cho thì huấn luyện online.
@@ -129,7 +187,7 @@ def run_episode(
         env: Môi trường.
         act: Hàm ``(iid, obs) -> action``.
         seed: Seed episode (cố định để so sánh công bằng).
-        agents: DQNAgent theo giao lộ (None = chỉ đánh giá).
+        agents: Agent theo giao lộ (None = chỉ đánh giá); có thể là cùng một đối tượng.
         cfg: Cấu hình (bắt buộc khi huấn luyện).
 
     Returns:
@@ -181,12 +239,12 @@ def run_mode(mode: str, cfg: TrainConfig) -> tuple[list[dict], list[dict]]:
     """
     env = make_env(cfg)
     train_log: list[dict] = []
-    agents: Optional[dict[str, DQNAgent]] = None
+    agents: Optional[dict[str, NodeAgent]] = None
     server: Optional[FederatedServer] = None
     pols: dict[str, object] = {}
 
     if mode in LEARNED_MODES:
-        agents = build_learners(env, cfg)
+        agents = build_learners(env, cfg, shared=mode in SHARED_MODES)
         if mode in FL_MODES:
             server = FederatedServer(list(agents.values()))
             if mode == "fedprox":
@@ -209,7 +267,8 @@ def run_mode(mode: str, cfg: TrainConfig) -> tuple[list[dict], list[dict]]:
                     sample_counts=[a.num_local_samples for a in agents.values()],
                 )
             m.update(mode=mode, episode=ep, divergence_start=div_before,
-                     epsilon=next(iter(agents.values())).epsilon, wall_s=time.time() - t0)
+                     epsilon=getattr(next(iter(agents.values())), "epsilon", float("nan")),
+                     wall_s=time.time() - t0)
             train_log.append(m)
             print(f"[{mode:12s}] ep {ep:3d}  q={m['mean_queue']:6.1f}  thr={m['throughput']:6.0f}  "
                   f"ret={m['return']:8.1f}  viol={m['violation_rate']:.2f}  eps={m['epsilon']:.2f}")

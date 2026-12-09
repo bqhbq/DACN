@@ -88,7 +88,9 @@ assert sw, "Backbone rỗng"
 - Mỗi agent có `self.rng = np.random.default_rng(seed)` cho khám phá; `DQNAgent(seed=...)` cũng seed replay buffer.
 - Khởi tạo trọng số: gọi `torch.manual_seed(...)` **trước** khi tạo agent.
 - Môi trường: `env.reset(seed=...)`. Đánh giá dùng seed cố định (`EVAL_SEED_BASE` trong `train_fedmarl.py`).
-- Cùng cấu hình + cùng seed ⇒ cùng kết quả (có test).
+- Cùng cấu hình + cùng seed ⇒ cùng kết quả: `tests/test_harness.py` chạy lại toàn bộ quá trình huấn luyện của
+  `independent`, `fedavg`, `fedprox` và `centralized` hai lần và so sánh từng episode; một test khác kiểm tra seed khác
+  cho kết quả khác (để phép so sánh không rỗng).
 
 ## 6. Bố cục vector state
 
@@ -106,12 +108,26 @@ cùng thứ tự. Neighbor embedding (MDP_SPEC §2.2) chưa triển khai; sẽ n
 
 ```bash
 python -m pytest tests -q
-python train_fedmarl.py --hetero 1 --episodes 40 --tag het   # independent / fedavg / fedprox + 2 baseline
-python train_fedmarl.py --hetero 0 --episodes 40 --tag hom   # đối chứng: giao lộ giống nhau
+python train_fedmarl.py --hetero 1 --episodes 100 --tag het  # independent / fedavg / fedprox / centralized + 2 baseline
+python train_fedmarl.py --hetero 0 --episodes 100 --tag hom  # đối chứng: giao lộ giống nhau
+python train_fedmarl.py --modes independent --algo qlearning # thuật toán khác, không sửa vòng lặp
+python aggregate_results.py                                  # gộp nhiều seed, so sánh cặp với independent
 ```
 
 Kết quả ghi `results/<tag>_{train,eval,summary}.csv`. So sánh `hetero=1` với `hetero=0`: nếu FL chỉ kém độc lập khi
 `hetero=1`, đó là bằng chứng negative transfer.
+
+**Mode `centralized`** là baseline Centralized MARL (PROJECT_GUIDELINES §2.2): MỘT agent (một mạng, một replay buffer)
+điều khiển mọi giao lộ; trong harness mọi ID giao lộ trỏ tới cùng một đối tượng agent. Hai điểm cần nhớ: ε phải giảm
+chậm đi theo số giao lộ (agent này chọn action cho tất cả), và mode chỉ dùng được khi mọi giao lộ cùng `obs_dim` /
+`num_phases` — giao lộ khác số làn cần được đệm về cùng kích thước trước.
+
+**`--algo`** (`dqn` hoặc `qlearning`) đổi thuật toán của mọi mode học mà không sửa vòng lặp: harness chỉ gọi
+`store_transition` / `train_local_model` và chỉ biết tên thuật toán ở hàm `make_agent`. Thêm thuật toán mới = thêm một
+nhánh ở đó.
+
+`aggregate_results.py` gộp nhiều seed (mean ± std) và in so sánh **cặp** với `independent` trên cùng seed: hiệu trung
+bình, độ lệch chuẩn của hiệu, và số seed mà mode tốt hơn.
 
 ## 8. Thuật toán policy-gradient (PPO) khác gì
 
