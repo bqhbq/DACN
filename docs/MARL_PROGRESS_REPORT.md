@@ -1,7 +1,7 @@
 # Báo cáo tiến độ phần MARL — khung RL cho FedMARL-ATSC
 
-> **Ngày**: 2026-12-10 (cập nhật kết quả 5 seed + baseline Centralized) · **Nhánh**: `marl/rl-frame` · **Phạm vi**: phần MARL (nhóm 3 người: CityFlow / FL / MARL)
-> **Trạng thái**: khung RL chạy được và có test trên môi trường giả lập; bản port CityFlow **chưa chạy thật** (Docker).
+> **Ngày**: 2026-12-13 (cập nhật 10 seed trên mock và thí nghiệm CityFlow) · **Nhánh**: `marl/rl-frame` · **Phạm vi**: phần MARL (nhóm 3 người: CityFlow / FL / MARL)
+> **Trạng thái**: khung RL chạy được và có test; bản port CityFlow **đã chạy trên engine thật** (Docker), có thí nghiệm 10 seed.
 
 ---
 
@@ -54,11 +54,14 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 - State có khối [pha | elapsed]; `SignalController` đếm số đề xuất và số lần bị chặn theo lý do.
 - Thêm `--no-fl`, `--fedprox-mu`; ghi `render/kpi.csv` và `kpi_summary` trong `fl_log.json`; engine luôn được giải phóng trong `finally`.
 
+- `experiments_cityflow.py` — thí nghiệm nhiều seed trên CityFlow thật (chạy song song, chạy lại thì bỏ qua lần đã có). Huấn luyện
+  nhiều episode rồi đánh giá một episode greedy, không học; dùng lại `SignalController` và `decision_point` của demo.
+
 ### 3.5 Kiểm thử và tài liệu
-- 44 test (`tests/`): kiến trúc Decoupled (không rò rỉ `local_policy_head`), FedAvg, các luật an toàn, DQN + biên giới FL
+- 49 test (`tests/`): kiến trúc Decoupled (không rò rỉ `local_policy_head`), FedAvg, các luật an toàn, DQN + biên giới FL
   (n_k, target resync, FedProx kéo về neo, seed), bố cục state, **tái lập toàn bộ quá trình huấn luyện** (4 mode học, cùng seed ⇒ cùng
   kết quả; seed khác ⇒ kết quả khác), baseline Centralized dùng chung một agent, tuỳ chọn `--algo`, và **bản port CityFlow chạy trên
-  engine giả** (4 cấu hình end-to-end).
+  engine giả** (4 cấu hình end-to-end), và các hàm thuần của `experiments_cityflow.py`.
 - `docs/RL_INTEGRATION_GUIDE.md` (§2 viết thuật toán mới, §3 thay mạng, biên giới FL, seed, bố cục state, khác biệt với PPO).
 - Cập nhật `CLAUDE.md`, `README.md`; `.gitignore` thêm `!/env/` (luật `ENV/` đang ignore nhầm thư mục `env/` trên Windows).
 
@@ -70,7 +73,7 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 | 100 episode, cập nhật mỗi bước, target sync 50, ε decay 0.4 | ~140 → 125–137 |
 | FedProx μ 0.01 → **0.001** | 334 → ~118 (μ=0.01 quá mạnh) |
 
-## 5. Kết quả cuối (hàng đợi TB, 5 seed 0–4, thấp hơn là tốt hơn)
+## 5. Kết quả trên môi trường giả lập (hàng đợi TB, 10 seed 0–9, thấp hơn là tốt hơn)
 
 Trung bình ± độ lệch chuẩn giữa các seed:
 
@@ -78,47 +81,88 @@ Trung bình ± độ lệch chuẩn giữa các seed:
 |---|---|---|
 | fixed_time | 196.1 | 350.4 |
 | greedy_queue | **114.0** | 221.3 |
-| independent DQN | 125.7 ± 11.4 | 236.7 ± 7.6 |
-| FedAvg | 129.5 ± 12.4 | 215.7 ± 10.4 |
-| FedProx (μ=0.001) | 122.0 ± 6.1 | 217.8 ± 6.4 |
-| Centralized (một agent cho mọi giao lộ) | 115.7 ± 2.5 | **210.1 ± 11.9** |
+| independent DQN | 124.3 ± 8.8 | 239.8 ± 15.1 |
+| FedAvg | 128.4 ± 10.6 | 217.4 ± 11.0 |
+| FedProx (μ=0.001) | 121.4 ± 5.5 | 219.7 ± 7.6 |
+| Centralized (một agent cho mọi giao lộ) | 118.6 ± 4.3 | **211.4 ± 8.6** |
 
 So sánh **cặp** với `independent` trên cùng seed (hiệu = mode − independent; âm = tốt hơn):
 
 | Chế độ | Khác nhau: hiệu TB ± std (số seed tốt hơn) | Giống nhau: hiệu TB ± std (số seed tốt hơn) |
 |---|---|---|
-| FedAvg | +3.8 ± 16.8 (2/5) | −21.0 ± 7.1 (5/5) |
-| FedProx | −3.7 ± 8.3 (4/5) | −18.9 ± 13.7 (5/5) |
-| Centralized | −10.0 ± 9.9 (5/5) | −26.6 ± 16.3 (5/5) |
+| FedAvg | +4.0 ± 14.3 (5/10) | −22.4 ± 16.7 (9/10) |
+| FedProx | −3.0 ± 7.1 (8/10) | −20.1 ± 20.4 (9/10) |
+| Centralized | −5.8 ± 10.0 (7/10) | −28.3 ± 18.0 (10/10) |
 
-**Điều dữ liệu ủng hộ:**
-- DQN độc lập **ngang baseline greedy** (trước tinh chỉnh: 190 so với 118).
-- **Lưu lượng giống nhau:** chia sẻ có lợi rõ ràng — cả ba cách chia sẻ đều tốt hơn independent ở 5/5 seed (khoảng 8–11%).
-- **Centralized là phương pháp học tốt nhất ở cả hai thiết lập**, và ở lưu lượng khác nhau gần bằng greedy (115.7 so với 114.0).
+- **Lưu lượng giống nhau:** chia sẻ có lợi — cả ba cách tốt hơn independent ở 9–10/10 seed (hàng đợi giảm khoảng 8–12%).
+- **Lưu lượng khác nhau:** các chênh lệch đều nhỏ hơn dao động giữa các seed → **chưa kết luận được**. Lợi thế của Centralized ở
+  đây yếu hơn so với bản 5 seed (−10.0, 5/5 → −5.8, 7/10), nên không nói nó luôn tốt nhất.
+- Trên mock, baseline greedy vẫn nhỉnh hơn mọi phương pháp học ở lưu lượng khác nhau.
 
-**Điều dữ liệu KHÔNG ủng hộ (đã sửa so với bản 3 seed trước):**
-- **Negative transfer chưa được chứng minh.** Với 3 seed đầu, FedAvg kém independent ở lưu lượng khác nhau (133 so với 120); với 5 seed
-  hiệu chỉ còn +3.8 ± 16.8 và FedAvg tốt hơn ở 2/5 seed — nằm trong nhiễu. Kết luận đúng là **chưa xác định**.
-- Việc Centralized thắng cho thấy: trong môi trường giả lập này, **chia sẻ nhiều hơn không gây hại**. Lý do hợp lý: các giao lộ chỉ khác
-  nhau về *lưu lượng*, còn cấu trúc (số pha, số làn, kích thước state) giống hệt, nên một chính sách chung vẫn phù hợp.
-  Lợi thế của FL ở đây không phải độ chính xác mà là **quyền riêng tư** (Centralized gom toàn bộ kinh nghiệm về một chỗ) và khả năng mở rộng.
-- FedProx là phương pháp chia sẻ-một-phần tốt nhất ở lưu lượng khác nhau, nhưng chênh lệch với independent nhỏ (−3.7 ± 8.3).
+Dữ liệu: `results/{a,s1…s9}_{het,hom}_{base,fl,cen}_*.csv`, `results/multiseed_summary.csv`; tái tạo bằng `python aggregate_results.py`.
 
-Baseline không có std vì không huấn luyện và dùng seed đánh giá cố định. Dữ liệu: `results/{a,s1,s2,s3,s4}_{het,hom}_{base,fl,cen}_*.csv`
-và `results/multiseed_summary.csv`; tái tạo bảng bằng `python aggregate_results.py`.
+## 5b. Kết quả trên CityFlow thật (10 seed)
+
+**Thiết lập:** lưới 1×2 (2 giao lộ), episode 1800 s, quyết định mỗi 10 s. Phương pháp học: 20 episode huấn luyện, rồi 1 episode
+đánh giá greedy (không học). FL mỗi 100 bước. DQN dùng hyperparameter đã tinh chỉnh trên mock (khác tham số mặc định của demo).
+
+**Kịch bản lưu lượng** (giây giữa hai xe của mỗi luồng): *thấp* 10; *vừa* 5; *nặng* 2 (kịch bản gốc của demo, quá tải);
+*lệch* = trục ngang 10, hướng dọc 3 ở giao lộ 1 và 15 ở giao lộ 2.
+
+**Thời gian di chuyển trung bình (giây, thấp hơn là tốt hơn):**
+
+| Lưu lượng | Đèn cố định 4 pha | Đèn cố định 2 pha | Greedy | RL độc lập | FedAvg | FedProx | Centralized |
+|---|---|---|---|---|---|---|---|
+| Thấp | 91.9 | 58.0 | 58.0 | **54.7** | 55.7 | **54.7** | 57.0 |
+| Vừa | 486.3 | 62.7 | 62.7 | 61.9 | 61.8 | **59.0** | 62.4 |
+| Nặng | 734.5 | 561.2 | 560.7 | 480.9 | **470.8** | 472.0 | 482.1 |
+| Lệch | 465.0 | 276.9 | 79.1 | 62.4 | 62.8 | **60.4** | 61.0 |
+
+Đèn cố định 4 pha yếu vì luồng xe không có rẽ trái (2 pha bị bỏ phí); dùng bản **2 pha** làm mốc so sánh đèn cố định.
+
+**So sánh cặp với RL độc lập** (hiệu thời gian di chuyển, giây; số seed tốt hơn):
+
+| Lưu lượng | FedAvg | FedProx | Centralized |
+|---|---|---|---|
+| Thấp | +1.0 ± 3.5 (5/10) | +0.0 ± 3.6 (6/10) | +2.3 ± 2.8 (2/10) |
+| Vừa | −0.1 ± 3.4 (4/10) | −2.8 ± 3.7 (7/10) | +0.5 ± 4.1 (5/10) |
+| Nặng | −10.1 ± 26.7 (6/10) | −9.0 ± 34.6 (6/10) | +1.2 ± 29.0 (7/10) |
+| Lệch | +0.5 ± 2.4 (3/10) | −1.9 ± 3.4 (7/10) | −1.4 ± 3.1 (7/10) |
+
+**Kết luận được:**
+- RL có ích rõ khi giao thông khó: so với greedy, RL độc lập giảm thời gian di chuyển khoảng 14% (nặng) và 21% (lệch); số xe đi hết
+  hành trình ở mức nặng khoảng 2600 so với 2100. Ở mức thấp và vừa, chênh lệch nhỏ.
+- Sau khi học, **chưa thấy FL hơn hay kém RL độc lập một cách đáng tin**. Với 12 phép so sánh, một vài chênh lệch cỡ này có thể do may rủi.
+- **Không quan sát thấy negative transfer**, kể cả ở kịch bản lệch.
+
+**Dấu hiệu (phân tích thêm sau khi có kết quả chính, chưa phải kết luận):** số xe chờ trung bình **trong lúc học** (episode 10–19):
+
+| Lưu lượng | RL độc lập | FedAvg (số seed tốt hơn) | FedProx | Centralized |
+|---|---|---|---|---|
+| Thấp | 3.15 | 3.08 (7/10) | 3.01 (7/10) | 3.25 (5/10) |
+| Vừa | 28.3 | 26.6 (9/10) | 27.7 (6/10) | 27.0 (7/10) |
+| Nặng | 92.3 | 87.2 (9/10) | 87.9 (7/10) | 89.6 (8/10) |
+| Lệch | 20.9 | 19.2 (9/10) | 19.7 (7/10) | 19.0 (7/10) |
+
+Dữ liệu: `results/cityflow/{raw,train,summary,learning}.csv`. Tái tạo (trong container, khoảng vài phút với 6 worker):
+
+```bash
+python experiments_cityflow.py --workers 6        # chỉ chạy các lần còn thiếu; xoá raw.csv và train.csv để chạy lại từ đầu
+python experiments_cityflow.py --aggregate-only   # chỉ in bảng
+```
 
 ## 6. Chưa xong / hạn chế
 
-- **Bản port CityFlow chưa từng chạy thật** (Docker daemon không chạy; ổ C: của máy phát triển đầy 0 GB nên build image lỗi).
-  Lần chạy thật đầu tiên: `docker compose exec cityflow python main_fedmarl.py --trainer dqn --steps 200 --fl-interval 100`.
-  Mọi kết quả ở mục 5 đo trên **môi trường giả lập**, không phải CityFlow.
+- **Thí nghiệm CityFlow còn hẹp:** 2 giao lộ cùng cấu trúc; lịch xe vào gần như cố định, nên 10 seed chủ yếu phản ánh độ ngẫu nhiên của
+  agent chứ không phải của giao thông. Mức nặng quá tải (xe phải chờ ngoài mạng), nên thời gian di chuyển ở đó kém tin cậy hơn.
+- Greedy trên CityFlow là "nhiều xe chờ nhất" trên các làn mỗi pha phục vụ, không phải actuated theo cảm biến vòng lặp.
 - **Tính không đồng nhất trong môi trường giả lập chỉ ở lưu lượng.** Mọi giao lộ cùng 4 pha, 28 làn, cùng kích thước state. Vì vậy chưa
   kiểm tra được loại không đồng nhất mà negative transfer được kỳ vọng xuất hiện nhiều nhất (khác số làn, khác số pha); và baseline
   Centralized chỉ chạy được khi mọi giao lộ cùng kích thước state.
 - **Các agent chưa phối hợp trực tiếp với nhau.** Mỗi agent chỉ thấy giao lộ của mình (chưa có neighbor embedding, MDP_SPEC §2.2); trong
   môi trường giả lập các giao lộ còn độc lập hoàn toàn. Liên hệ duy nhất giữa chúng là qua FL.
-- Demo CityFlow chưa có chế độ `--eval` (tham lam, không học): cần lưu/nạp trọng số hoặc reset engine, chưa kiểm chứng được nếu chưa chạy CityFlow thật.
-- ~12% đề xuất vẫn bị chặn (sau đổi pha chỉ còn ~6 s xanh so với xanh tối thiểu 10 s).
+- Demo `main_fedmarl.py` chưa có chế độ `--eval` (đánh giá greedy hiện chỉ có trong `experiments_cityflow.py`).
+- Nhiều đề xuất vẫn bị lớp an toàn chặn (mock khoảng 7–13%; CityFlow 13–39%, tuỳ kịch bản và phương pháp).
 - `actuated.py` thực chất là greedy longest-queue, **không** phải bộ điều khiển actuated theo cảm biến vòng lặp như PROJECT_GUIDELINES §2.2 mô tả.
 - `main_demo_fedmarl.py` là bản sao của file demo cũ (không còn khớp API agents) — cần xác nhận với người phụ trách trước khi xoá.
 - Chưa làm: neighbor embedding, PPO, action masking, các topology Arterial/Corridor và các kịch bản nhu cầu.
@@ -133,10 +177,8 @@ và `results/multiseed_summary.csv`; tái tạo bảng bằng `python aggregate_
 
 ## 8. Hướng dẫn chạy cho thành viên khác (đặc biệt người phụ trách FL)
 
-> **Lưu ý quan trọng:** demo CityFlow trên nhánh này **chưa từng chạy với CityFlow thật** (người viết không build được Docker).
-> Bản port chỉ mới được kiểm chứng với engine giả. Người chạy đầu tiên vì vậy là người thử nghiệm đầu tiên — nếu có lỗi,
-> hãy gửi lại toàn bộ thông báo lỗi để sửa tiếp trên cùng nhánh.
-> Bản port chỉ dùng lại đúng các lời gọi `engine.*` của demo cũ và không đổi phần sinh roadnet/flow, nên rủi ro được đánh giá là thấp.
+> Demo CityFlow trên nhánh này **đã chạy được** với CityFlow thật trong Docker (1800 bước, có FL và không FL: đủ 18 vòng FL,
+> `local_policy_head` giữ nguyên, độ lệch backbone về 0 sau mỗi vòng). Nếu có lỗi, hãy gửi lại toàn bộ thông báo lỗi.
 
 ### 8.1 Lấy nhánh về
 
@@ -155,7 +197,7 @@ pip install numpy pandas
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install pytest
 
-python -m pytest tests -q                                      # kỳ vọng: 44 passed
+python -m pytest tests -q                                      # kỳ vọng: 49 passed
 python train_fedmarl.py --hetero 1 --episodes 100 --tag het    # independent / FedAvg / FedProx + 2 baseline (vài phút)
 python train_fedmarl.py --hetero 0 --episodes 100 --tag hom    # đối chứng: giao lộ giống nhau
 python aggregate_results.py                                    # gộp nhiều seed -> results/multiseed_summary.csv

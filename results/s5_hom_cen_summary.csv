@@ -1,0 +1,2 @@
+mode,mean_queue,worst_queue,throughput,violation_rate,switch_rate,episodes_to_fixed_time
+centralized,217.82500000000002,239.50925925925927,6169.666666666667,0.08703703703703702,0.17175925925925925,

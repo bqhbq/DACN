@@ -1,0 +1,17 @@
+scenario,mode,n,mean_waiting,diff_vs_independent,better_in
+light,independent,10,3.15,,
+light,fedavg,10,3.08,-0.07,7/10
+light,fedprox,10,3.01,-0.14,7/10
+light,centralized,10,3.25,0.1,5/10
+medium,independent,10,28.28,,
+medium,fedavg,10,26.6,-1.67,9/10
+medium,fedprox,10,27.65,-0.62,6/10
+medium,centralized,10,26.96,-1.31,7/10
+heavy,independent,10,92.28,,
+heavy,fedavg,10,87.24,-5.04,9/10
+heavy,fedprox,10,87.86,-4.42,7/10
+heavy,centralized,10,89.56,-2.72,8/10
+hetero,independent,10,20.86,,
+hetero,fedavg,10,19.21,-1.66,9/10
+hetero,fedprox,10,19.67,-1.19,7/10
+hetero,centralized,10,18.98,-1.88,7/10
