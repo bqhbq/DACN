@@ -1,0 +1,17 @@
+scenario,mode,intersection,decisions,share_p0,share_p1,share_p2,share_p3,serves_longest,switch_rate,refused_rate
+light,greedy_queue,intersection_1_1,1800,0.506,0.0,0.494,0.0,0.674,0.494,0.239
+light,greedy_queue,intersection_2_1,1800,0.506,0.0,0.494,0.0,0.674,0.494,0.239
+light,independent,intersection_1_1,1800,0.524,0.0,0.476,0.0,0.799,0.474,0.264
+light,independent,intersection_2_1,1800,0.493,0.0,0.507,0.0,0.84,0.487,0.202
+medium,greedy_queue,intersection_1_1,1800,0.506,0.0,0.494,0.0,0.746,0.494,0.25
+medium,greedy_queue,intersection_2_1,1800,0.506,0.0,0.494,0.0,0.746,0.494,0.25
+medium,independent,intersection_1_1,1800,0.491,0.0,0.509,0.0,0.76,0.459,0.235
+medium,independent,intersection_2_1,1800,0.501,0.0,0.499,0.0,0.689,0.497,0.307
+heavy,greedy_queue,intersection_1_1,1800,0.506,0.0,0.494,0.0,0.751,0.489,0.244
+heavy,greedy_queue,intersection_2_1,1800,0.506,0.0,0.494,0.0,0.751,0.489,0.244
+heavy,independent,intersection_1_1,1800,0.331,0.0,0.669,0.0,0.399,0.303,0.187
+heavy,independent,intersection_2_1,1800,0.331,0.0,0.669,0.0,0.438,0.31,0.204
+hetero,greedy_queue,intersection_1_1,1800,0.328,0.0,0.672,0.0,0.842,0.317,0.156
+hetero,greedy_queue,intersection_2_1,1800,0.506,0.0,0.494,0.0,0.792,0.494,0.144
+hetero,independent,intersection_1_1,1800,0.286,0.0,0.714,0.0,0.608,0.283,0.181
+hetero,independent,intersection_2_1,1800,0.487,0.1,0.409,0.003,0.44,0.369,0.207

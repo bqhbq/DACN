@@ -42,6 +42,9 @@ BASELINES = ("fixed_time", "fixed_2phase", "greedy_queue")
 LEARNED = ("independent", "fedavg", "fedprox", "centralized")
 MODES = BASELINES + LEARNED
 SCENARIOS = ("light", "medium", "heavy", "hetero")
+# Biến thể ablation (chỉ cho phương pháp học): "base" là thiết lập chính.
+VARIANTS = ("base", "qlearning", "no_switch_penalty")
+Q_EPSILON = 0.1                  # ε hằng số của Q-learning (như TrainConfig.q_epsilon)
 
 EPISODE_STEPS = 1800
 FL_INTERVAL = 100
@@ -112,8 +115,16 @@ def greedy_action(waiting: dict[str, int], phase_lanes: list[list[str]], current
     return best if scores[best] > scores[current] else current
 
 
-def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, list[dict]]:
+def run_one(
+    scenario: str, mode: str, seed: int, episodes: int, variant: str = "base",
+    trace: list[dict] | None = None, replay_dir: Path | None = None,
+) -> tuple[dict, list[dict]]:
     """Huấn luyện (nếu cần) rồi đánh giá một tổ hợp (kịch bản, phương pháp, seed).
+
+    Args:
+        trace: Nếu có, được thêm một dòng cho mỗi quyết định của episode ĐÁNH GIÁ
+            (xe chờ theo pha, pha đang xanh, pha được chọn, kết quả).
+        replay_dir: Nếu có, lưu file replay của episode đánh giá vào thư mục này.
 
     Returns:
         (một dòng KPI đánh giá, log KPI từng episode huấn luyện).
@@ -123,10 +134,13 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
 
     import main_fedmarl as demo
     from agents.dqn import DQNAgent
+    from agents.q_learning import QLearningAgent
     from federated.server import FederatedServer
 
     torch.set_num_threads(1)
-    workdir = WORK_DIR / f"{scenario}_{mode}_{seed}"
+    if variant == "no_switch_penalty":
+        demo.REWARD_PHASE_PENALTY = 0.0    # get_reward() đọc hằng số này mỗi lần gọi
+    workdir = WORK_DIR / f"{variant}_{scenario}_{mode}_{seed}"
     demo.SCENARIO_DIR = workdir          # mỗi lần chạy một thư mục riêng → chạy song song được
     base = demo.DemoConfig(total_steps=EPISODE_STEPS, seed=1000 * seed, trainer="dqn")
     torch.manual_seed(base.seed)
@@ -145,8 +159,10 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
     agents: dict[str, Any] = {}
     server = None
 
+    recording = [False]         # bật replay chỉ cho episode đánh giá khi được yêu cầu
+
     def open_episode(engine_seed: int) -> tuple[Any, dict[str, Any]]:
-        config.update(seed=engine_seed, saveReplay=False)
+        config.update(seed=engine_seed, saveReplay=recording[0])
         config_path.write_text(json.dumps(config), encoding="utf-8")
         engine = demo.cityflow.Engine(str(config_path), thread_num=1)
         controllers = {
@@ -166,6 +182,12 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
                 agents[iid] = next(iter(agents.values()))
                 continue
             torch.manual_seed(base.seed + index)
+            if variant == "qlearning":
+                agents[iid] = QLearningAgent(
+                    iid, c.obs_dim, c.num_phases, epsilon=Q_EPSILON, gamma=GAMMA,
+                    reward_scale=REWARD_SCALE, lr=base.lr, seed=base.seed + index,
+                )
+                continue
             agents[iid] = DQNAgent(
                 iid, c.obs_dim, c.num_phases, lr=base.lr, seed=base.seed + index,
                 batch_size=BATCH_SIZE, gamma=GAMMA, reward_scale=REWARD_SCALE,
@@ -201,6 +223,8 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
                 if step % base.decision_interval == 0:
                     waiting = engine.get_lane_waiting_vehicle_count()
                     for iid, c in controllers.items():
+                        before = c.current_green
+                        refused_before = sum(c.blocked_counts.values())
                         if mode == "fixed_time":
                             c.apply_action((decision // FIXED_GREEN_DECISIONS) % c.num_phases)
                         elif mode == "fixed_2phase":
@@ -212,6 +236,18 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
                             demo.decision_point(agents[iid], c, memories[iid])
                         else:
                             c.apply_action(agents[iid].select_action(c.get_state(), greedy=True))
+                        if trace is not None and not learn:
+                            chosen = c._pending_green if c._pending_green is not None else c.current_green
+                            refused = sum(c.blocked_counts.values()) > refused_before
+                            trace.append({
+                                "scenario": scenario, "mode": mode, "seed": seed,
+                                "decision": decision, "intersection": iid,
+                                **{f"queue_p{k}": sum(waiting.get(l, 0) for l in lanes)
+                                   for k, lanes in enumerate(phase_lanes[iid])},
+                                "phase_before": before, "phase_after": chosen,
+                                "refused": int(refused),
+                                "descriptions": " | ".join(c.phase_descriptions),
+                            })
                     decision += 1
                     waiting_log.append(sum(
                         waiting.get(l, 0) for c in controllers.values() for l in c.incoming_lanes
@@ -244,8 +280,11 @@ def run_one(scenario: str, mode: str, seed: int, episodes: int) -> tuple[dict, l
     if mode in LEARNED:
         for ep in range(episodes):
             train_rows.append({**keys, "episode": ep, **episode(base.seed + ep, learn=True)})
+    recording[0] = replay_dir is not None
     row = {**keys, "episodes": episodes if mode in LEARNED else 0,
            **episode(EVAL_SEED + seed, learn=False)}
+    if replay_dir is not None:
+        shutil.copytree(workdir / "render", replay_dir, dirs_exist_ok=True)
     shutil.rmtree(workdir, ignore_errors=True)
     return row, train_rows
 
@@ -342,11 +381,14 @@ def main() -> None:
     p.add_argument("--seeds", type=int, default=10)
     p.add_argument("--episodes", type=int, default=20)
     p.add_argument("--workers", type=int, default=6)
+    p.add_argument("--variant", default="base", choices=VARIANTS,
+                   help="ablation: kết quả ghi vào results/cityflow/<variant>/")
     p.add_argument("--aggregate-only", action="store_true")
     args = p.parse_args()
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    raw_path, train_path = OUT_DIR / "raw.csv", OUT_DIR / "train.csv"
+    out_dir = OUT_DIR if args.variant == "base" else OUT_DIR / args.variant
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw_path, train_path = out_dir / "raw.csv", out_dir / "train.csv"
     if not args.aggregate_only:
         done = {(r["scenario"], r["mode"], int(r["seed"])) for r in read_rows(raw_path)}
         jobs = [
@@ -357,7 +399,7 @@ def main() -> None:
         print(f"{len(jobs)} runs to do ({len(done)} already in raw.csv)", flush=True)
         failed = 0
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            futures = {pool.submit(run_one, *job, args.episodes): job for job in jobs}
+            futures = {pool.submit(run_one, *job, args.episodes, args.variant): job for job in jobs}
             for i, future in enumerate(as_completed(futures), 1):
                 job = futures[future]
                 try:
@@ -376,13 +418,13 @@ def main() -> None:
     if not summary:
         print("No results yet.")
         return
-    with (OUT_DIR / "summary.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out_dir / "summary.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(summary[0].keys()))
         writer.writeheader()
         writer.writerows(summary)
     learning = learning_table(read_rows(train_path))
     if learning:
-        with (OUT_DIR / "learning.csv").open("w", newline="", encoding="utf-8") as f:
+        with (out_dir / "learning.csv").open("w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=list(learning[0].keys()))
             writer.writeheader()
             writer.writerows(learning)

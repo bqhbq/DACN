@@ -1,0 +1,2 @@
+mode,mean_queue,worst_queue,throughput,violation_rate,switch_rate,episodes_to_fixed_time
+independent,119.58587962962963,207.00648148148147,5301.666666666667,0.08935185185185186,0.12777777777777777,

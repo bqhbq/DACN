@@ -1,0 +1,5 @@
+scenario,mode,n,mean_waiting,diff_vs_independent,better_in
+light,independent,10,49.1,,
+medium,independent,10,113.45,,
+heavy,independent,10,118.1,,
+hetero,independent,10,85.63,,

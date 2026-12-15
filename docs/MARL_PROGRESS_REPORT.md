@@ -73,6 +73,11 @@ một bộ thí nghiệm so sánh có thể lặp lại, và demo CityFlow dùng
 | 100 episode, cập nhật mỗi bước, target sync 50, ε decay 0.4 | ~140 → 125–137 |
 | FedProx μ 0.01 → **0.001** | 334 → ~118 (μ=0.01 quá mạnh) |
 
+> **Đính chính (kiểm tra lại bằng 10 seed):** bước quyết định 5 s so với 10 s cho hàng đợi 135.0 ± 18.0 so với 132.3 ± 14.0
+> (lưu lượng khác nhau) và 252.9 ± 20.2 so với 237.7 ± 15.0 (giống nhau), tức **không có khác biệt đáng tin**. Kết luận "đòn bẩy
+> lớn nhất" ở bảng trên (1 seed) không được xác nhận. Ngoài ra, huấn luyện trên CityFlow **không lặp lại chính xác** giữa hai lần
+> chạy cùng seed (`results/behaviour/repeatability.csv`).
+
 ## 5. Kết quả trên môi trường giả lập (hàng đợi TB, 10 seed 0–9, thấp hơn là tốt hơn)
 
 Trung bình ± độ lệch chuẩn giữa các seed:

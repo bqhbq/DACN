@@ -1,0 +1,9 @@
+setting,variant,n,mean_queue,std,diff_vs_dqn,diff_std,dqn_better_in
+het,dqn,10,132.31,14.02,,,
+het,qlearning,10,189.84,29.17,57.54,30.9,10/10
+het,no_phase,10,139.76,10.09,7.45,18.53,8/10
+het,step_5s,10,134.98,17.97,2.67,18.06,5/10
+hom,dqn,10,237.69,14.97,,,
+hom,qlearning,10,338.58,31.03,100.89,35.03,10/10
+hom,no_phase,10,260.93,19.2,23.25,27.42,9/10
+hom,step_5s,10,252.89,20.16,15.21,29.61,8/10

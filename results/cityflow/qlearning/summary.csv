@@ -1,0 +1,5 @@
+scenario,mode,n,avg_travel_time_mean,avg_travel_time_std,mean_waiting_mean,mean_waiting_std,finished_mean,finished_std,backlog_mean,backlog_std,violation_rate_mean,violation_rate_std,diff_tt_mean,diff_tt_std,better_in
+light,independent,10,141.892,187.143,25.595,47.811,943.0,233.963,32.053,70.949,0.377,0.185,,,
+medium,independent,10,243.315,123.062,73.394,25.813,1651.1,331.524,165.107,141.903,0.232,0.164,,,
+heavy,independent,10,603.176,66.852,115.923,29.814,1845.2,408.563,1630.849,179.604,0.149,0.141,,,
+hetero,independent,10,312.426,134.253,66.069,26.575,1220.2,272.239,208.652,136.255,0.305,0.199,,,
