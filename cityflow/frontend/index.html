@@ -5,14 +5,13 @@
     <meta charset="utf-8" />
     <title>Simulator</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="spinner.css">
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="styles/spinner.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/4.8.2/pixi.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pixi-viewport@4.2.3/dist/viewport.min.js"></script>
     <link rel="stylesheet" href="http://cdn.jsdelivr.net/chartist.js/latest/chartist.min.css">
     <script src="http://cdn.jsdelivr.net/chartist.js/latest/chartist.min.js"></script>
-    <script src="Point.js"></script>
+    <script src="utils/Point.js"></script>
 </head>
 
 
@@ -20,54 +19,47 @@
 <body class="noselect">
 <div class="container-fluid w-100 h-100 pt-0 pb-0">
     <div class="row h-100">
-        <div class="col-2 pt-4 shadow-lg mr-0 status-panel bg-light ">
-            <!-- <i class="fas fa-car h2"></i> -->
-            <h2 class="pb-3 border-bottom">CityFlow</h2>
-            <table class="table table-borderless table-hover border-bottom">
-                <tbody>
-                <tr>
-                    <th scope="row" class="pl-0">Number of vehicles</th>
-                    <td class="text-right" id="car-num">0</td>
-                </tr>
-                <tr class="d-none">
-                    <th scope="row" class="pl-0">Total number of simulation step</th>
-                    <td class="text-right" id="total-step-num">0</td>
-                </tr>
-                <tr>
-                    <th scope="row" class="pl-0">Current step</th>
-                    <td class="text-right" id="current-step-num">0</td>
-                </tr>
-                <tr class="d-none">
-                    <th scope="row" class="pl-0">Current simulation progress</th>
-                    <td class="text-right" id="progress-percentage">0</td>
-                </tr>
-                <tr class="d-none" id="speed-tr">
-                    <th scope="row" class="pl-0">Average speed on lanes</th>
-                    <td class="text-right" id="speed">0</td>
-                </tr>
-                <tr>
-                    <th scope="row" class="pl-0">Selected</th>
-                    <td class="text-right" id="selected-entity"></td>
-                </tr>
-                </tbody>
-            </table>
-            <div id="file-upload" class="border-dark">
-                <div class="custom-file mb-3">
-                    <input class="custom-file-input" type="file" id="roadnet-file">
-                    <label class="custom-file-label" for="roadnet-file" id="roadnet-label">Roadnet File</label>
+        <div class="col-2 shadow-lg status-panel bg-light">
+            <div class="panel-header">CityFlow <span class="panel-sub">replay</span></div>
+
+            <div class="stat-grid">
+                <div class="stat">
+                    <div class="stat-label">Vehicles</div>
+                    <div class="stat-value" id="car-num">0</div>
                 </div>
-                <div class="custom-file mb-3">
+                <div class="stat">
+                    <div class="stat-label">Step</div>
+                    <div class="stat-value"><span id="current-step-num">0</span><span class="stat-total">/<span id="total-step-num">0</span></span></div>
+                </div>
+            </div>
+            <div class="progress-line" title="Replay progress"><div id="progress-bar"></div></div>
+            <div class="selected-row">
+                <span class="stat-label">Selected</span>
+                <span id="selected-entity" title="Hover a road, intersection or car in debug mode">–</span>
+            </div>
+            <span id="progress-percentage" class="d-none">0</span>
+
+            <div id="file-upload" class="panel-section">
+                <div class="section-title">Required files</div>
+                <div class="custom-file" title="roadnetLogFile written by the simulation (saveReplay: true)">
+                    <input class="custom-file-input" type="file" id="roadnet-file">
+                    <label class="custom-file-label" for="roadnet-file" id="roadnet-label">Replay Roadnet</label>
+                </div>
+                <div class="custom-file" title="replayLogFile written by the simulation (saveReplay: true)">
                     <input class="custom-file-input" type="file" id="replay-file">
                     <label class="custom-file-label" for="replay-file" id="replay-label">Replay File</label>
                 </div>
+
+                <div class="section-title">Optional files</div>
+                <div class="custom-file" title="roadnet.json given to the simulator: lights are drawn as lane arrows">
+                    <input class="custom-file-input" type="file" id="raw-roadnet-file">
+                    <label class="custom-file-label" for="raw-roadnet-file" id="raw-roadnet-label">Raw Roadnet</label>
+                </div>
                 <div class="custom-file">
                     <input class="custom-file-input" type="file" id="chart-file">
-                    <label class="custom-file-label" for="replay-file" id="chart-label">Chart File (Optional)</label>
+                    <label class="custom-file-label" for="chart-file" id="chart-label">Chart File</label>
                 </div>
-                <div class="custom-file mt-3">
-                    <input class="custom-file-input" type="file" id="fl-file">
-                    <label class="custom-file-label" for="fl-file" id="fl-label">FL Log File (Optional)</label>
-                </div>
+<<<<<<< Updated upstream
                 <div class="row m-3 align-items-center">
                     <div class="col-6">
                         <div class="custom-control custom-checkbox">
@@ -107,15 +99,49 @@
                     <div class="col-12 text-center">
                         <button class="btn btn-outline-secondary w-100" id="pause">Pause</button>
                     </div>
+=======
+                <div class="custom-file">
+                    <input class="custom-file-input" type="file" id="fl-file">
+                    <label class="custom-file-label" for="fl-file" id="fl-label">FL Log File</label>
+>>>>>>> Stashed changes
                 </div>
 
+                <div class="start-row">
+                    <div class="custom-control custom-checkbox" title="Hover roads, intersections and cars to see their ids (slower)">
+                        <input class="custom-control-input" type="checkbox" id="debug-mode" />
+                        <label class="custom-control-label" for="debug-mode">Debug</label>
+                    </div>
+                    <button class="btn btn-sm btn-primary" id="start-btn">Start</button>
+                </div>
             </div>
 
-            <h5 class="mt-4">Info Box</h5>
-            <div id="info" class="alert alert-light border">
+            <div id="control-box" class="panel-section">
+                <div class="section-title">Playback</div>
+                <div class="speed-row">
+                    <button type="button" class="speed-btn" id="slow-btn" title="Slower (key 1)">&minus;</button>
+                    <input type="range" class="custom-range" id="replay-control">
+                    <button type="button" class="speed-btn" id="fast-btn" title="Faster (key 2)">+</button>
+                    <span class="speed-value" id="replay-speed">0</span>
+                </div>
+                <div class="speed-presets" id="speed-presets">
+                    <button type="button" data-speed="0.1">0.1</button>
+                    <button type="button" data-speed="0.25">0.25</button>
+                    <button type="button" data-speed="0.5">0.5</button>
+                    <button type="button" data-speed="0.75">0.75</button>
+                    <button type="button" data-speed="1">1</button>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary w-100" id="pause" title="Pause / resume (key P, or double-click the map)">Pause</button>
+            </div>
+
+            <div id="error-box" class="error-box d-none" role="alert">
+                <div class="error-head">
+                    <span>Errors</span>
+                    <button type="button" id="error-close">Clear</button>
+                </div>
+                <ul id="error-list"></ul>
             </div>
         </div>
-        <div class="col-10 h-100 d-flex flex-column p-0" >
+        <div class="col-10 h-100 d-flex flex-column p-0 main-panel" >
             <div id="simulator-canvas" class="flex-grow-1 h-100">
                 <div id="spinner" class="spinner d-none">
                     <div class="rect1"></div>
@@ -124,6 +150,7 @@
                     <div class="rect4"></div>
                     <div class="rect5"></div>
                 </div>
+<<<<<<< Updated upstream
                 <div id="guide" class="ml-auto mr-auto mt-5 alert alert-secondary  w-50">
                     <h5>How to use this player</h5>
                     <hr />
@@ -131,7 +158,6 @@
                         <li>Click <b>Roadnet File</b> to upload the roadnet log file(*.json)</li>
                         <li>Click <b>Replay File</b> to upload the replay file(*.txt)</li>
                         <li>(Optional) Click <b>Chart File</b> to upload the chart log file</li>
-                        <li>(Optional) Click <b>FL Log File</b> to upload <code>fl_log.json</code> and watch the Federated Learning weight exchange</li>
                         <li>Press the <b>Start</b> button to start replaying the simulation!</li>
                         <li>To restart, just press <b>Start</b> again</li>
                         <li>(*) The <b>debug</b> option enables displaying the ID of vehicles, roads and intersections during a mouse hover.
@@ -153,11 +179,34 @@
                             <span class="badge badge-secondary">[</span>
                         </li>
                     </ul>
+=======
+                <div id="guide" class="guide">
+                    <div class="guide-title">How to use this player</div>
+>>>>>>> Stashed changes
 
+                    <ol class="guide-steps">
+                        <li>Choose the two <b>required files</b> written by the simulation with <code>saveReplay: true</code>:
+                            <b>Replay Roadnet</b> (<code>roadnetLogFile</code>, .json) and <b>Replay File</b> (<code>replayLogFile</code>, .txt).</li>
+                        <li>Optionally add:
+                            <ul>
+                                <li><b>Raw Roadnet</b>: the <code>roadnet.json</code> given to the simulator. Lights become turn arrows for each lane.</li>
+                                <li><b>Chart File</b>: a chart drawn under the map, one line per step.</li>
+                                <li><b>FL Log File</b>: <code>fl_log.json</code>, to watch the Federated Learning weight exchange.</li>
+                            </ul>
+                        </li>
+                        <li>Press <b>Start</b>. Press it again to reload with other files.</li>
+                    </ol>
+                    <p class="guide-note"><b>Debug</b> shows the id of roads, intersections and cars under the mouse. It makes the replay slower: use it only to inspect.</p>
+
+                    <div class="guide-title">Keys and mouse</div>
+                    <table class="guide-keys">
+                        <tr><td>Pause / resume</td><td><kbd>P</kbd> or double-click the map</td></tr>
+                        <tr><td>Step forward / backward</td><td><kbd>]</kbd> <kbd>[</kbd></td></tr>
+                        <tr><td>Slower / faster</td><td><kbd>1</kbd> <kbd>2</kbd></td></tr>
+                        <tr><td>Move / zoom the map</td><td>drag / mouse wheel</td></tr>
+                    </table>
                 </div>
             </div>
-            <!-- Bảng Federated Learning: chỉ hiện khi nạp FL Log File (fl_log.json) -->
-            <div id="fl-panel" class="d-none"></div>
             <div id="chart-container" class="h-25 m-0 border-top pt-2 pl-4 d-none" >
                 <div id="chart-title">Real-time Chart</div>
                 <div id="chart" class="ct-chart"></div>
@@ -167,7 +216,20 @@
 </div>
 
 
-<script src="script.js"></script>
+<!-- Order matters: classic scripts share globals; main.js must be last -->
+<script src="utils/config.js"></script>
+<script src="utils/state.js"></script>
+<script src="utils/helpers.js"></script>
+<script src="utils/chart.js"></script>
+<script src="utils/fl.js"></script>
+<script src="utils/canvas.js"></script>
+<script src="utils/trafficLights.js"></script>
+<script src="utils/laneArrows.js"></script>
+<script src="utils/roadnet.js"></script>
+<script src="utils/replay.js"></script>
+<script src="utils/loader.js"></script>
+<script src="utils/controls.js"></script>
+<script src="utils/main.js"></script>
 </body>
 
 </html>
