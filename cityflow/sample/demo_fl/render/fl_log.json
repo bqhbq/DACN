@@ -1,0 +1,1224 @@
+{
+ "trainer": "dqn",
+ "fl": true,
+ "total_steps": 120,
+ "fl_interval": 60,
+ "nodes": {
+  "intersection_1_1": "Node_1",
+  "intersection_2_1": "Node_2",
+  "intersection_3_1": "Node_3",
+  "intersection_1_2": "Node_4",
+  "intersection_2_2": "Node_5",
+  "intersection_3_2": "Node_6",
+  "intersection_1_3": "Node_7",
+  "intersection_2_3": "Node_8",
+  "intersection_3_3": "Node_9"
+ },
+ "decisions": [
+  {
+   "step": 0,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 2,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 1,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_1_2": {
+     "action": 2,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_2_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_3_2": {
+     "action": 2,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_1_3": {
+     "action": 1,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_2_3": {
+     "action": 3,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 2,
+     "result": "blocked",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 0,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 10,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 1,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 1,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_1_2": {
+     "action": 2,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_2_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_3_2": {
+     "action": 3,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_2_3": {
+     "action": 2,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 3,
+     "result": "switch",
+     "reward": -0.5,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 20,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 1
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 2,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 1
+    },
+    "intersection_1_2": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_2_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 2,
+     "phase": 0
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 3
+    },
+    "intersection_1_3": {
+     "action": 3,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 3,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 2,
+     "phase": 3
+    }
+   }
+  },
+  {
+   "step": 30,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "switch",
+     "reward": -8.299999999999999,
+     "loss": null,
+     "n_k": 3,
+     "phase": 1
+    },
+    "intersection_2_1": {
+     "action": 3,
+     "result": "switch",
+     "reward": -5.2,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "switch",
+     "reward": -8.899999999999999,
+     "loss": null,
+     "n_k": 3,
+     "phase": 1
+    },
+    "intersection_1_2": {
+     "action": 1,
+     "result": "switch",
+     "reward": -5.7,
+     "loss": null,
+     "n_k": 3,
+     "phase": 2
+    },
+    "intersection_2_2": {
+     "action": 3,
+     "result": "switch",
+     "reward": 0.0,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    },
+    "intersection_3_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -5.1,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -3.6999999999999993,
+     "loss": null,
+     "n_k": 3,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": 1.9000000000000004,
+     "loss": null,
+     "n_k": 3,
+     "phase": 2
+    },
+    "intersection_3_3": {
+     "action": 1,
+     "result": "switch",
+     "reward": -8.899999999999999,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    }
+   }
+  },
+  {
+   "step": 40,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -10.45,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -6.8500000000000005,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -15.45,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "blocked",
+     "reward": -6.8500000000000005,
+     "loss": null,
+     "n_k": 4,
+     "phase": 1
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "blocked",
+     "reward": -0.05,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_3_2": {
+     "action": 1,
+     "result": "switch",
+     "reward": -10.399999999999999,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -9.6,
+     "loss": null,
+     "n_k": 4,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "switch",
+     "reward": 0.8000000000000003,
+     "loss": null,
+     "n_k": 4,
+     "phase": 2
+    },
+    "intersection_3_3": {
+     "action": 2,
+     "result": "blocked",
+     "reward": -15.45,
+     "loss": null,
+     "n_k": 4,
+     "phase": 1
+    }
+   }
+  },
+  {
+   "step": 50,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 2,
+     "result": "switch",
+     "reward": -13.6,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "switch",
+     "reward": -12.1,
+     "loss": null,
+     "n_k": 5,
+     "phase": 3
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -25.799999999999997,
+     "loss": null,
+     "n_k": 5,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "switch",
+     "reward": -15.3,
+     "loss": null,
+     "n_k": 5,
+     "phase": 1
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "switch",
+     "reward": -1.4999999999999998,
+     "loss": null,
+     "n_k": 5,
+     "phase": 3
+    },
+    "intersection_3_2": {
+     "action": 1,
+     "result": "keep",
+     "reward": -11.85,
+     "loss": null,
+     "n_k": 5,
+     "phase": 1
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -12.999999999999998,
+     "loss": null,
+     "n_k": 5,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -1.6499999999999997,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "switch",
+     "reward": -27.5,
+     "loss": null,
+     "n_k": 5,
+     "phase": 1
+    }
+   }
+  },
+  {
+   "step": 60,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -23.05,
+     "loss": null,
+     "n_k": 1,
+     "phase": 2
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -11.65,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -36.6,
+     "loss": null,
+     "n_k": 1,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -26.049999999999997,
+     "loss": null,
+     "n_k": 1,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 3,
+     "result": "blocked",
+     "reward": 1.1500000000000004,
+     "loss": null,
+     "n_k": 1,
+     "phase": 2
+    },
+    "intersection_3_2": {
+     "action": 3,
+     "result": "switch",
+     "reward": -17.4,
+     "loss": null,
+     "n_k": 1,
+     "phase": 1
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -15.999999999999996,
+     "loss": null,
+     "n_k": 1,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -6.800000000000001,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -31.65,
+     "loss": null,
+     "n_k": 1,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 70,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "switch",
+     "reward": -28.5,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -17.0,
+     "loss": null,
+     "n_k": 2,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -50.4,
+     "loss": null,
+     "n_k": 2,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -37.199999999999996,
+     "loss": null,
+     "n_k": 2,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 3,
+     "result": "switch",
+     "reward": 1.1000000000000003,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "blocked",
+     "reward": -24.85,
+     "loss": null,
+     "n_k": 2,
+     "phase": 3
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -22.4,
+     "loss": null,
+     "n_k": 2,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -12.999999999999998,
+     "loss": null,
+     "n_k": 2,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -34.6,
+     "loss": null,
+     "n_k": 2,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 80,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -28.649999999999995,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -24.4,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -64.8,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -48.199999999999996,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "blocked",
+     "reward": -2.4499999999999997,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "switch",
+     "reward": -29.099999999999998,
+     "loss": null,
+     "n_k": 3,
+     "phase": 3
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -26.199999999999996,
+     "loss": null,
+     "n_k": 3,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -15.6,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -39.4,
+     "loss": null,
+     "n_k": 3,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 90,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -27.4,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -29.599999999999998,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -78.2,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -57.8,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "switch",
+     "reward": -4.7,
+     "loss": null,
+     "n_k": 4,
+     "phase": 3
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": -24.65,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    },
+    "intersection_1_3": {
+     "action": 2,
+     "result": "keep",
+     "reward": -31.6,
+     "loss": null,
+     "n_k": 4,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -19.0,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -42.0,
+     "loss": null,
+     "n_k": 4,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 100,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -34.6,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -32.199999999999996,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -92.39999999999999,
+     "loss": null,
+     "n_k": 5,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -69.8,
+     "loss": null,
+     "n_k": 5,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "keep",
+     "reward": -4.25,
+     "loss": null,
+     "n_k": 5,
+     "phase": 2
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": -23.2,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_1_3": {
+     "action": 1,
+     "result": "switch",
+     "reward": -37.599999999999994,
+     "loss": null,
+     "n_k": 5,
+     "phase": 2
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -23.8,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -49.599999999999994,
+     "loss": null,
+     "n_k": 5,
+     "phase": 0
+    }
+   }
+  },
+  {
+   "step": 110,
+   "divergence": 0.0,
+   "nodes": {
+    "intersection_1_1": {
+     "action": 3,
+     "result": "switch",
+     "reward": -40.8,
+     "loss": null,
+     "n_k": 6,
+     "phase": 0
+    },
+    "intersection_2_1": {
+     "action": 0,
+     "result": "keep",
+     "reward": -36.4,
+     "loss": null,
+     "n_k": 6,
+     "phase": 0
+    },
+    "intersection_3_1": {
+     "action": 3,
+     "result": "keep",
+     "reward": -106.8,
+     "loss": null,
+     "n_k": 6,
+     "phase": 3
+    },
+    "intersection_1_2": {
+     "action": 3,
+     "result": "keep",
+     "reward": -79.19999999999999,
+     "loss": null,
+     "n_k": 6,
+     "phase": 3
+    },
+    "intersection_2_2": {
+     "action": 2,
+     "result": "keep",
+     "reward": -1.2,
+     "loss": null,
+     "n_k": 6,
+     "phase": 2
+    },
+    "intersection_3_2": {
+     "action": 0,
+     "result": "keep",
+     "reward": -20.0,
+     "loss": null,
+     "n_k": 6,
+     "phase": 0
+    },
+    "intersection_1_3": {
+     "action": 1,
+     "result": "keep",
+     "reward": -42.24999999999999,
+     "loss": null,
+     "n_k": 6,
+     "phase": 1
+    },
+    "intersection_2_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -27.4,
+     "loss": null,
+     "n_k": 6,
+     "phase": 0
+    },
+    "intersection_3_3": {
+     "action": 0,
+     "result": "keep",
+     "reward": -60.6,
+     "loss": null,
+     "n_k": 6,
+     "phase": 0
+    }
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "fl_round": 1,
+   "num_clients": 9,
+   "algorithm": "fedavg",
+   "use_clustering": false,
+   "param_tensors": 10,
+   "global_norm": 22.38302928559939,
+   "clients": [
+    {
+     "intersection_id": "intersection_1_1",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_1",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_1",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_2",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_1",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_3",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_1_2",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_4",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_2",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_5",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_2",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_6",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_1_3",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_7",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_3",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_8",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_3",
+     "n_k": 5,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 1.0023702026953997e-06,
+     "name": "Node_9",
+     "head_unchanged": true
+    }
+   ],
+   "example": {
+    "key": "0.weight",
+    "index": 0,
+    "client_values": [
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555,
+     -0.052986860275268555
+    ],
+    "global_value": -0.05298686400055885
+   },
+   "divergence_before": 0.0,
+   "divergence_after": 0.0,
+   "step": 59
+  },
+  {
+   "fl_round": 2,
+   "num_clients": 9,
+   "algorithm": "fedavg",
+   "use_clustering": false,
+   "param_tensors": 10,
+   "global_norm": 22.38302928559939,
+   "clients": [
+    {
+     "intersection_id": "intersection_1_1",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_1",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_1",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_2",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_1",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_3",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_1_2",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_4",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_2",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_5",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_2",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_6",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_1_3",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_7",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_2_3",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_8",
+     "head_unchanged": true
+    },
+    {
+     "intersection_id": "intersection_3_3",
+     "n_k": 6,
+     "coefficient": 0.1111111111111111,
+     "num_params": 32192,
+     "size_kb": 125.75,
+     "upload_norm": 22.38302928559939,
+     "delta_norm": 5.335526933101747e-07,
+     "name": "Node_9",
+     "head_unchanged": true
+    }
+   ],
+   "example": {
+    "key": "0.weight",
+    "index": 0,
+    "client_values": [
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885,
+     -0.05298686400055885
+    ],
+    "global_value": -0.05298686772584915
+   },
+   "divergence_before": 0.0,
+   "divergence_after": 0.0,
+   "step": 119
+  }
+ ],
+ "kpi_summary": {
+  "avg_travel_time": 60.87863405629903,
+  "mean_waiting_vehicles": 361.4166666666667,
+  "switches": 27,
+  "proposals": 108,
+  "blocked": {
+   "min_green": 23,
+   "in_transition": 0
+  },
+  "safety_violation_rate": 0.21296296296296297
+ }
+}
