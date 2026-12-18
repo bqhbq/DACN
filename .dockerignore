@@ -1,0 +1,19 @@
+# Build context chỉ gồm requirements.txt và phần mã nguồn CityFlow cần để build.
+# Mọi thứ khác (code dự án, kết quả, frontend...) được mount lúc chạy, không vào image.
+*
+!requirements.txt
+!cityflow/CMakeLists.txt
+!cityflow/setup.py
+!cityflow/src/CMakeLists.txt
+!cityflow/src/cityflow.cpp
+!cityflow/src/engine/
+!cityflow/src/flow/
+!cityflow/src/roadnet/
+!cityflow/src/utility/
+!cityflow/src/vehicle/
+!cityflow/extern/
+
+# Bỏ file build tạm của lần `pip install` trên máy (nếu có).
+cityflow/**/build/
+cityflow/**/__pycache__/
+cityflow/extern/**/.git
