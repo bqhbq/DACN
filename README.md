@@ -106,15 +106,6 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-<<<<<<< Updated upstream
-### 4. Launch JupyterLab
-
-```bash
-jupyter lab
-```
-
-Navigate to `notebooks/` to begin exploratory analysis.
-=======
 ### 4. Open the notebooks
 
 JupyterLab is not part of `requirements.txt`. Open the `.ipynb` files in `notebooks/` with the VS Code Jupyter extension and select the project's Python environment as the kernel (`ipykernel` is installed by `requirements.txt`).
@@ -309,7 +300,6 @@ Lưu ý:
 - Ô Roadnet File nhận file **`replay_roadnet.json`** do CityFlow ghi ra khi mô phỏng, không phải `roadnet.json` đầu vào.
 - Replay chỉ có hai màu đèn là đỏ và xanh. Trong pha vàng, các hướng đi thẳng và rẽ trái hiển thị màu đỏ.
 - Có thể kéo thanh trượt để tua, và chỉnh tốc độ phát ngay trên trang.
->>>>>>> Stashed changes
 
 ---
 

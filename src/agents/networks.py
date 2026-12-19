@@ -151,11 +151,7 @@ class TrafficAgentNet(nn.Module):
 
 
 # ---------------------------------------------------------------------------
-<<<<<<< Updated upstream:agents/networks.py
-# Kiểm tra nhanh (python -m agents.networks)
-=======
 # Kiểm tra nhanh: python -m src.agents.networks
->>>>>>> Stashed changes:src/agents/networks.py
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     import torch

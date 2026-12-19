@@ -23,14 +23,9 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-<<<<<<< Updated upstream:agents/dqn.py
-from agents.node_agent    import NodeAgent
-from agents.replay_buffer import ReplayBuffer
-=======
 from src.agents.networks import SHARED_MODULE_NAME
 from src.agents.node_agent import NodeAgent
 from src.agents.replay_buffer import DEFAULT_CAPACITY, ReplayBuffer, TransitionBatch
->>>>>>> Stashed changes:src/agents/dqn.py
 
 logger = logging.getLogger(__name__)
 

@@ -21,9 +21,6 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-<<<<<<< Updated upstream:agents/node_agent.py
-from agents.networks import TrafficAgentNet
-=======
 from src.agents.networks import (
     DEFAULT_BACKBONE_OUT,
     DEFAULT_HIDDEN_DIM,
@@ -32,7 +29,6 @@ from src.agents.networks import (
     TrafficAgentNet,
 )
 from src.agents.replay_buffer import Transition, TransitionBatch, collate
->>>>>>> Stashed changes:src/agents/node_agent.py
 
 logger = logging.getLogger(__name__)
 
