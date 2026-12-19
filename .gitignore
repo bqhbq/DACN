@@ -135,3 +135,6 @@ results/*smoke*
 # Conda env created inside the project (conda env create -p .conda)
 # ============================================================
 .conda/
+
+# Ghi chú cục bộ cho trợ lý AI
+CLAUDE.md
