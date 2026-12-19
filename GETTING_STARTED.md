@@ -63,10 +63,12 @@ Kết quả ghi vào `cityflow/sample/demo_fl/render/`: `replay_roadnet.json`, `
 # Lưới 5×5, 720 xe/giờ mỗi luồng, ghi replay vào cityflow/sample/sim/grid5x5/
 docker compose exec cityflow python cityflow/tools/simulate.py --rows 5 --cols 5 --interval 5 --replay
 # Lưới 3×3 có luồng rẽ, xanh tối thiểu 15 s
-docker compose exec cityflow python cityflow/tools/simulate.py --rows 3 --cols 3 --turn --interval 10 --min-green 15
+docker compose exec cityflow python cityflow/tools/simulate.py --rows 3 --cols 3 --turn --interval 10 --min-green 15 --replay
 # Trục chính 1×5: trục ngang 3 s/xe, đường cắt ngang 12 s/xe
-docker compose exec cityflow python cityflow/tools/simulate.py --rows 1 --cols 5 --interval 12 --route-interval road_0_1_0=3 road_6_1_2=3
+docker compose exec cityflow python cityflow/tools/simulate.py --rows 1 --cols 5 --interval 12 --route-interval road_0_1_0=3 road_6_1_2=3 --replay
 ```
+
+Kết quả ghi vào `cityflow/sample/sim/<lưới>/` (ví dụ `grid5x5`, `grid3x3_turn`, `grid1x5`). Chỉ khi có `--replay` thư mục `render/` mới có `replay_roadnet.json` và `replay.txt` để mở trong `cityflow/frontend`; không có cờ này thì `render/` để trống. Thêm `--road-length 200` nếu muốn road ngắn hơn cho dễ nhìn khi xem lại.
 
 Xem đủ tham số: `python cityflow/tools/simulate.py --help`.
 
