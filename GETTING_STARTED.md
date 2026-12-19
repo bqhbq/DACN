@@ -55,7 +55,34 @@ Mỗi lần chạy ghi đè `cityflow/sample/demo_fl/`; muốn giữ kết quả
 
 Kết quả ghi vào `cityflow/sample/demo_fl/render/`: `replay_roadnet.json`, `replay.txt`, `fl_log.json`, `fl_chart.txt`, `kpi.csv`.
 
-## 3. Xem replay (trên host)
+## 3. Mô phỏng không cần tác tử (`simulate.py`)
+
+`cityflow/tools/simulate.py` sinh lưới bất kỳ, điều khiển đèn bằng một phương pháp theo luật (`fixed_time`, `fixed_2phase`, `greedy_queue`) rồi in các chỉ số. Chỉ cần `cityflow` và NumPy.
+
+```bash
+# Lưới 5×5, 720 xe/giờ mỗi luồng, ghi replay vào cityflow/sample/sim/grid5x5/
+docker compose exec cityflow python cityflow/tools/simulate.py --rows 5 --cols 5 --interval 5 --replay
+# Lưới 3×3 có luồng rẽ, xanh tối thiểu 15 s
+docker compose exec cityflow python cityflow/tools/simulate.py --rows 3 --cols 3 --turn --interval 10 --min-green 15
+# Trục chính 1×5: trục ngang 3 s/xe, đường cắt ngang 12 s/xe
+docker compose exec cityflow python cityflow/tools/simulate.py --rows 1 --cols 5 --interval 12 --route-interval road_0_1_0=3 road_6_1_2=3
+```
+
+Xem đủ tham số: `python cityflow/tools/simulate.py --help`.
+
+### Chạy bộ mô phỏng và vẽ hình của Chương 4
+
+Các bảng và hình ở mục 4.5 của báo cáo được tạo bằng hai script `scripts/run_sim_suite.py` và `scripts/plot_sim_figures.py`; dữ liệu ghi vào `results/sim/`:
+
+- `run_sim_suite.py` gọi `run()` của `simulate.py` cho mọi tổ hợp gồm 8 cặp mạng lưới–kịch bản, 3 phương pháp và 3 seed, tổng cộng 72 lần mô phỏng, chạy song song trên 6 tiến trình (khoảng một phút). Kết quả gộp vào `runs.csv` (chỉ số từng lần chạy), `queue.csv` (số xe chờ theo thời gian) và `phase_trace.csv` (pha đèn từng giây của một lần chạy). Script này cũng ghi replay của `greedy_queue` ở mỗi mạng lưới vào `results/sim/replays/`.
+- `plot_sim_figures.py` đọc các tệp trên và vẽ ba hình vào `report/main/4/resource/`: `sim-networks` (từ tệp replay: hình học mạng lưới và vị trí xe ở giây 900), `sim-queue` (từ `queue.csv`) và `sim-phase-trace` (từ `phase_trace.csv`).
+
+```bash
+docker compose exec cityflow python -m scripts.run_sim_suite
+docker compose exec cityflow python -m scripts.plot_sim_figures
+```
+
+## 4. Xem replay (trên host)
 
 ```bash
 cd cityflow/frontend && python -m http.server 8000
